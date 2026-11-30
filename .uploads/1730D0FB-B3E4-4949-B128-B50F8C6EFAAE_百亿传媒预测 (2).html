@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta charset="utf-8">
+    <title></title>
+</head>
+<body>
+    
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>百亿 · 包不中打法</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --bg-page: #eef1f6;
+            --card-bg: linear-gradient(145deg, #1f1135 0%, #0a0412 100%);
+            --inner-bg: #06020b;
+            --text-main: #ffffff;
+            --text-sub: #9b8cae;
+            --neon-main: #ff2a7a;
+            --neon-sub: #a855f7;
+            --neon-glow: rgba(255, 42, 122, 0.5);
+            --green-glow: rgba(0,255,136,0.45);
+        }
+        body.theme-cyan {
+            --card-bg: linear-gradient(145deg, #0b1f2e 0%, #040a12 100%);
+            --inner-bg: #02060b;
+            --text-sub: #8cb2d6;
+            --neon-main: #00e5ff;
+            --neon-sub: #3b82f6;
+            --neon-glow: rgba(0, 229, 255, 0.5);
+        }
+        body {
+            background-color: var(--bg-page);
+            font-family: -apple-system, 'PingFang SC', sans-serif;
+            min-height: 100vh;
+            padding: 12px;
+            -webkit-font-smoothing: antialiased;
+            transition: background 0.5s;
+        }
+        .app-container { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 18px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-bottom-color: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15), inset 0 2px 2px rgba(255,255,255,0.3), inset 0 -2px 5px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            color: var(--text-main);
+            transition: background 0.5s;
+        }
+        .card::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 10% 10%, rgba(255,255,255,0.08) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .card > * { position: relative; z-index: 1; }
+        .profile-card { text-align: center; padding-top: 24px; }
+        .sun-btn {
+            position: absolute; top: 16px; right: 16px;
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; cursor: pointer; transition: all 0.3s;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.2);
+            z-index: 10;
+        }
+        .sun-btn:active { transform: scale(0.9); }
+        .avatar-ring {
+            width: 76px; height: 76px; margin: 0 auto 12px;
+            border-radius: 50%; padding: 2px;
+            background: linear-gradient(135deg, var(--neon-sub), var(--neon-main));
+            box-shadow: 0 0 25px var(--neon-glow);
+        }
+        .avatar-inner {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: #05010a;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 34px; font-weight: 900; color: #fff;
+            box-shadow: inset 0 5px 15px rgba(255,255,255,0.1);
+        }
+        .user-name-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .user-name { font-size: 18px; font-weight: 900; letter-spacing: 1px; }
+        .vip-badge {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: #fff; font-size: 11px; font-weight: 900;
+            padding: 2px 8px; border-radius: 6px; font-style: italic;
+            box-shadow: 0 0 12px rgba(0,210,255,0.6);
+            border: 1px solid rgba(255,255,255,0.5);
+            line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .user-desc { font-size: 10px; color: var(--text-sub); margin-top: 6px; }
+        .group-btn {
+            background: linear-gradient(90deg, #6b21a8, var(--neon-main));
+            color: #fff; font-size: 12px; font-weight: bold;
+            padding: 8px 20px; border-radius: 20px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            margin: 14px 0 10px;
+            box-shadow: 0 4px 15px var(--neon-glow), inset 0 1.5px 1px rgba(255,255,255,0.5), inset 0 -2px 4px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .copy-btn {
+            background: rgba(255,255,255,0.2);
+            border: none; border-radius: 4px;
+            color: #fff; font-size: 10px; font-weight: bold;
+            padding: 2px 6px; cursor: pointer; transition: 0.2s;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .copy-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.3); }
+        .status-row { display: flex; justify-content: center; gap: 20px; font-size: 11px; color: var(--text-sub); margin-top: 10px; }
+        .status-row span { display: flex; align-items: center; gap: 4px; }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: #00ff88; box-shadow: 0 0 8px #00ff88; }
+        .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .stat-box {
+            background: var(--inner-bg);
+            border-radius: 12px; padding: 12px 4px; text-align: center;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.8), inset 0 -1px 1px rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .stat-val { font-size: 18px; font-weight: 900; color: #fff; }
+        .stat-val.highlight { color: var(--neon-main); text-shadow: 0 0 10px rgba(255,42,122,0.3); }
+        .stat-label { font-size: 9px; color: var(--text-sub); margin-top: 4px; }
+        .draw-card { text-align: center; }
+        .draw-title { font-size: 13px; font-weight: bold; color: #fff; margin-bottom: 16px; display: flex; justify-content: space-between; }
+        .live-badge { font-size: 9px; color: #00ff88; border: 1px solid rgba(0,255,136,0.3); padding: 2px 8px; border-radius: 10px; background: rgba(0,255,136,0.1); }
+        .balls-container { display: flex; justify-content: center; gap: 20px; margin-bottom: 16px; }
+        .ball-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .ball-label { font-size: 10px; color: #fff; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 6px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.2); }
+        .ball {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 25%, #3a1659 0%, #0d0317 80%);
+            border: 1.5px solid rgba(255,255,255,0.4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: 900; color: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5), inset 0 0 20px rgba(168,85,247,0.4);
+            position: relative; overflow: hidden;
+        }
+        .ball::after {
+            content: ''; position: absolute; top: 4px; left: 8px;
+            width: 18px; height: 10px; background: rgba(255,255,255,0.7);
+            border-radius: 50%; transform: rotate(-35deg); filter: blur(1px);
+        }
+        .draw-info { font-size: 13px; color: var(--text-sub); font-weight: bold; }
+        .draw-info span { color: #fff; margin: 0 4px; }
+        .countdown-text {
+            margin-top: 16px; font-size: 14px; font-weight: bold;
+            color: #fff;
+            background: linear-gradient(90deg, rgba(107, 33, 168, 0.5), rgba(255, 42, 122, 0.5));
+            border: 1px solid var(--neon-main);
+            display: inline-block; padding: 8px 24px; border-radius: 20px;
+            box-shadow: 0 0 15px var(--neon-glow), inset 0 1.5px 1px rgba(255,255,255,0.4);
+        }
+        .range-title { font-size: 13px; font-weight: bold; margin-bottom: 12px; color: #fff; }
+        .control-row { display: flex; gap: 8px; align-items: center; }
+        .btn-scan {
+            flex: 0 0 100px;
+            background: linear-gradient(135deg, #6b21a8, var(--neon-main));
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 24px; color: #fff;
+            height: 44px; font-size: 14px; font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px var(--neon-glow), inset 0 1.5px 1px rgba(255,255,255,0.5);
+            display: flex; align-items: center; justify-content: center;
+            white-space: nowrap; transition: 0.2s;
+        }
+        .btn-scan:active { transform: scale(0.96); }
+        .select-wrap {
+            flex: 1; position: relative; height: 44px;
+            background: #ffffff; border: 1.5px solid #3b82f6;
+            border-radius: 24px;
+            display: flex; align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow: hidden;
+        }
+        .select-wrap select {
+            appearance: none; -webkit-appearance: none;
+            width: 100%; height: 100%;
+            background: transparent; border: none;
+            padding: 0 30px 0 12px;
+            font-size: 13px; font-weight: bold; color: #1a202c;
+            outline: none; cursor: pointer;
+            font-family: monospace; z-index: 2;
+        }
+        .select-icon {
+            position: absolute; right: 12px;
+            font-size: 14px; font-weight: 900;
+            color: #1a202c; pointer-events: none; z-index: 1;
+        }
+        #rankBoard {
+            display: none;
+            flex-direction: column; gap: 8px;
+            margin-top: 12px; padding-top: 12px;
+            border-top: 1px dashed rgba(168, 85, 247, 0.3);
+            animation: fadeInDown 0.4s ease;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .rank-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(90deg, rgba(20, 8, 36, 0.9) 0%, rgba(6, 2, 11, 0.9) 100%);
+            border-radius: 10px; padding: 12px 14px;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative; overflow: hidden;
+            cursor: pointer; transition: 0.2s;
+        }
+        .rank-row::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+            background: linear-gradient(180deg, var(--neon-sub), var(--neon-main));
+        }
+        .rank-row:hover, .rank-row.active {
+            border-color: rgba(168, 85, 247, 0.5);
+            box-shadow: inset 0 0 15px rgba(168, 85, 247, 0.15);
+        }
+        .rank-row.best {
+            border-color: #ffd700;
+            background: linear-gradient(90deg, rgba(40, 30, 0, 0.9) 0%, rgba(10, 5, 0, 0.9) 100%);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+        .rank-row.best::before {
+            background: linear-gradient(180deg, #ffd700, #ff8c00);
+            box-shadow: 0 0 10px #ffd700;
+        }
+        .rank-left { display: flex; align-items: center; gap: 10px; }
+        .rank-idx { font-size: 12px; font-weight: 900; color: #ffd700; font-style: italic; width: 35px; }
+        .rank-row.best .rank-idx { color: #fff; text-shadow: 0 0 8px #ffd700; }
+        .rank-range { font-size: 15px; font-weight: bold; color: #fff; font-family: monospace; }
+        .rank-right { display: flex; align-items: center; gap: 6px; }
+        .rank-score-lbl { font-size: 10px; color: var(--text-sub); }
+        .rank-score { font-size: 14px; font-weight: 900; color: var(--neon-main); text-shadow: 0 0 8px var(--neon-glow); }
+        .rank-row.best .rank-score { color: #ffd700; text-shadow: 0 0 8px rgba(255,215,0,0.4); }
+        .group-title { font-size: 14px; color: #fff; font-weight: bold; margin-bottom: 16px; display: flex; justify-content: space-between; }
+        .sub-title-small { font-size: 12px; color: var(--text-sub); margin-bottom: 8px; font-weight: bold; }
+        .triple-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+        .triple-box {
+            background: linear-gradient(180deg, #140824 0%, #05020a 100%);
+            border-radius: 12px; padding: 18px 4px;
+            text-align: center; position: relative;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+        .triple-box .lbl { font-size: 10px; color: var(--text-sub); margin-bottom: 6px; font-weight: bold; }
+        .triple-box .val { font-size: 24px; font-weight: 900; color: #fff; text-shadow: 0 0 10px rgba(168,85,247,0.4); }
+        .divider {
+            height: 1px; width: 100%; margin: 16px 0;
+            background: linear-gradient(90deg, transparent, rgba(255,42,122,0.4), transparent);
+        }
+        .double-wrap-title { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; justify-content: center; }
+        .double-wrap-title span { font-size: 12px; font-weight: 900; color: #fff; letter-spacing: 1px; }
+        .double-wrap-title .tag {
+            font-size: 9px; background: linear-gradient(90deg, var(--neon-sub), var(--neon-main));
+            padding: 2px 6px; border-radius: 4px; box-shadow: 0 0 8px var(--neon-glow); color: #fff; font-weight: bold;
+        }
+        .double-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .double-card {
+            background: #08030f;
+            border-radius: 12px; padding: 12px 8px;
+            text-align: center; position: relative; overflow: hidden;
+            border: 1px solid rgba(255, 42, 122, 0.4);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6), inset 0 1px 5px rgba(255,255,255,0.05);
+        }
+        .double-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+            background: linear-gradient(180deg, var(--neon-sub), var(--neon-main));
+            box-shadow: 2px 0 10px var(--neon-glow);
+        }
+        .double-card .d-label { font-size: 10px; color: var(--text-sub); font-weight: bold; margin-bottom: 4px; letter-spacing: 1px; }
+        .double-card .d-val { font-size: 22px; font-weight: 900; color: #fff; text-shadow: 0 0 12px var(--neon-glow); }
+        .special-wrap { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
+        .special-card {
+            background: var(--inner-bg); border-radius: 12px;
+            padding: 10px 8px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+            flex: 1;
+        }
+        .special-card .sp-label { font-size: 10px; color: var(--text-sub); font-weight: bold; margin-bottom: 6px; }
+        .special-balls { display: flex; justify-content: center; gap: 8px; }
+        .sp-ball {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 25%, #2a1040, #08020d);
+            border: 1.5px solid var(--neon-sub);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 900; color: #fff;
+            box-shadow: inset 0 0 10px rgba(168,85,247,0.45);
+            position: relative;
+        }
+        .sp-ball::after {
+            content: ''; position: absolute; top: 2px; left: 5px;
+            width: 9px; height: 5px; background: rgba(255,255,255,0.55);
+            border-radius: 50%; transform: rotate(-30deg);
+        }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .history-stats-bar { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+        .history-mini-stat {
+            background: var(--inner-bg); border-radius: 8px; padding: 6px 2px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .history-mini-stat .num { font-size: 14px; font-weight: bold; }
+        .history-mini-stat .lab { font-size: 8px; color: var(--text-sub); }
+        .history-tabs {
+            display: flex; background: var(--inner-bg); border-radius: 8px; padding: 3px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .tab-btn {
+            border: none; background: transparent; padding: 6px 14px;
+            font-size: 12px; font-weight: bold; color: var(--text-sub);
+            border-radius: 6px; cursor: pointer; transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.1); color: var(--neon-main);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.2);
+        }
+        .history-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        .history-table th {
+            text-align: left; padding: 9px 3px; color: var(--text-sub);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .history-table td { padding: 10px 3px; border-bottom: 1px solid rgba(255,255,255,0.02); color: #fff; }
+        .hit { color: #00ff88; font-weight: 900; text-shadow: 0 0 8px var(--green-glow); }
+        .miss { color: var(--neon-main); font-weight: 900; text-shadow: 0 0 8px var(--neon-glow); }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="card profile-card">
+        <div class="sun-btn" id="themeBtn" onclick="cycleTheme()">☀️</div>
+        <div class="avatar-ring">
+            <div class="avatar-inner">亿</div>
+        </div>
+        <div class="user-name-row">
+            <div class="user-name">百亿 · 包不中打法</div>
+            <div class="vip-badge">VIP1</div>
+        </div>
+        <div class="user-desc">三组池内精选单双组 · 加权特码</div>
+        <div class="group-btn">
+            <span>旺：693206274</span>
+            <button class="copy-btn" id="copyBtn" onclick="copyWx()">复制</button>
+        </div>
+        <div class="status-row">
+            <span><div class="dot"></div> 系统状态: 已连接</span>
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="stat-val" id="statCount">--</div>
+            <div class="stat-label">已推演期数</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val highlight" id="statRate">--%</div>
+            <div class="stat-label">区间命中率</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val" style="font-size: 15px;" id="statPeriod">----</div>
+            <div class="stat-label">最新期号</div>
+        </div>
+    </div>
+
+    <div class="card draw-card">
+        <div class="draw-title">
+            <span>🎯 最新一期开奖</span>
+            <span class="live-badge">● LIVE</span>
+        </div>
+        <div class="balls-container">
+            <div class="ball-wrap">
+                <div class="ball-label">百</div>
+                <div class="ball" id="num1">-</div>
+            </div>
+            <div class="ball-wrap">
+                <div class="ball-label">十</div>
+                <div class="ball" id="num2">-</div>
+            </div>
+            <div class="ball-wrap">
+                <div class="ball-label">个</div>
+                <div class="ball" id="num3">-</div>
+            </div>
+        </div>
+        <div class="draw-info">
+            <span id="livePeriod">----期</span> | 和值: <span id="liveSum">--</span> / <span id="liveType">--</span>
+        </div>
+        <div class="countdown-text" id="countdown">🔄 正在获取数据...</div>
+    </div>
+
+    <div class="card" style="padding: 16px;">
+        <div class="range-title">🎯 黄金推演区间【多因子扫描】</div>
+        <div class="control-row">
+            <button class="btn-scan" id="scanBtn">⚡ 扫描</button>
+            <div class="select-wrap">
+                <select id="rangeSelect" onchange="onSelectChange()"></select>
+                <span class="select-icon">⇕</span>
+            </div>
+        </div>
+        <div id="rankBoard"></div>
+    </div>
+
+    <div class="card">
+        <div class="group-title">
+            <span>🎲 当期推演结果</span>
+            <span style="color: var(--neon-main);" id="curRangeDisplay">区间: --</span>
+        </div>
+
+        <div class="sub-title-small">三组全量 (辅助参考)</div>
+        <div class="triple-row">
+            <div class="triple-box"><div class="lbl">组 ①</div><div class="val" id="t1">--</div></div>
+            <div class="triple-box"><div class="lbl">组 ②</div><div class="val" id="t2">--</div></div>
+            <div class="triple-box"><div class="lbl">组 ③</div><div class="val" id="t3">--</div></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="double-wrap-title">
+            <span class="tag">核心</span>
+            <span>三转二双组精选</span>
+            <span class="tag" id="killTag" style="background: #ff2a7a; color: #fff; box-shadow: 0 0 8px rgba(255,42,122,0.5);">时间杀组: --</span>
+        </div>
+
+        <div class="double-grid">
+            <div class="double-card">
+                <div class="d-label">双组 ①</div>
+                <div class="d-val" id="d1">--</div>
+            </div>
+            <div class="double-card">
+                <div class="d-label">双组 ②</div>
+                <div class="d-val" id="d2">--</div>
+            </div>
+        </div>
+
+        <div class="special-wrap">
+            <div class="special-card">
+                <div class="sp-label" id="spLabel1">类型1 特码</div>
+                <div class="special-balls" id="spBox1">
+                    <span class="sp-ball">--</span>
+                    <span class="sp-ball">--</span>
+                </div>
+            </div>
+            <div class="special-card">
+                <div class="sp-label" id="spLabel2">类型2 特码</div>
+                <div class="special-balls" id="spBox2">
+                    <span class="sp-ball">--</span>
+                    <span class="sp-ball">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="history-header">
+            <div style="font-size: 15px; font-weight: bold; color: #fff;">📊 战绩回撤增强面板</div>
+            <div class="history-tabs">
+                <button class="tab-btn" id="tabTriple" onclick="switchTab('triple')">三组战绩</button>
+                <button class="tab-btn active" id="tabDouble" onclick="switchTab('double')">双组战绩</button>
+            </div>
+        </div>
+        <div class="history-stats-bar">
+            <div class="history-mini-stat">
+                <div class="num" id="statTotal">0</div>
+                <div class="lab">统计期数</div>
+            </div>
+            <div class="history-mini-stat">
+                <div class="num" id="statWin">0</div>
+                <div class="lab">命中</div>
+            </div>
+            <div class="history-mini-stat">
+                <div class="num" id="statLose">0</div>
+                <div class="lab">错失</div>
+            </div>
+            <div class="history-mini-stat">
+                <div class="num" id="statMaxMiss">0</div>
+                <div class="lab">最大连黑</div>
+            </div>
+        </div>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>期号</th>
+                    <th>预测</th>
+                    <th>开奖</th>
+                    <th>结果</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <tr><td colspan="4" style="text-align: center; color: #8c7b9e;">加载中...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // ========== 基础工具 ==========
+    function copyWx() {
+        const text = '488541394';
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copyBtn');
+            btn.textContent = '已复制';
+            setTimeout(() => btn.textContent = '复制', 2000);
+        }).catch(() => {
+            const input = document.createElement('input');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            const btn = document.getElementById('copyBtn');
+            btn.textContent = '已复制';
+            setTimeout(() => btn.textContent = '复制', 2000);
+        });
+    }
+
+    let isCyanTheme = false;
+    function cycleTheme() {
+        isCyanTheme = !isCyanTheme;
+        document.body.className = isCyanTheme ? 'theme-cyan' : '';
+        document.getElementById('themeBtn').textContent = isCyanTheme ? '🌙' : '☀️';
+        const btn = document.getElementById('themeBtn');
+        btn.style.transform = 'scale(0.9)';
+        setTimeout(() => btn.style.transform = 'scale(1)', 200);
+    }
+
+    // ========== 常量 ==========
+    const ALL_TYPES = ['小双', '小单', '大双', '大单'];
+    const SEQUENCES = [
+        [0, 3, 6, 9, 12, 15, 18, 21, 24, 27],
+        [1, 4, 7, 10, 13, 16, 19, 22, 25],
+        [2, 5, 8, 11, 14, 17, 20, 23, 26]
+    ];
+
+    const SPECIAL_SCORES = {
+        13: 100, 14: 100,
+        12: 9, 10: 9, 11: 9, 9: 9, 8: 9, 16: 9, 15: 9, 17: 9, 18: 9, 19: 9,
+        4: 2, 23: 2, 22: 2, 5: 2,
+        7: 6, 6: 6, 20: 6, 21: 6,
+        1: 3, 2: 3, 3: 3,
+        0: 1, 24: 1, 25: 1, 26: 1, 27: 1
+    };
+
+    const FULL_POOLS = {
+        '小单': [1, 3, 5, 7, 9, 11, 13],
+        '小双': [0, 2, 4, 6, 8, 10, 12],
+        '大双': [14, 16, 18, 20, 22, 24, 26],
+        '大单': [15, 17, 19, 21, 23, 25, 27]
+    };
+
+    function getType(sum) { return (sum < 14 ? '小' : '大') + (sum % 2 === 0 ? '双' : '单'); }
+
+    function mulberry32(a) {
+        let s = a;
+        return function () {
+            s = (s | 0) + 0x6D2B79F5 | 0;
+            let t = Math.imul(s ^ s >>> 15, s | 1);
+            t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+            return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+    }
+
+    function digitSum(num) {
+        let s = 0;
+        for (let ch of String(num).replace('.', '')) s += parseInt(ch) || 0;
+        return s;
+    }
+
+    function getSeqIdx(n) {
+        for (let i = 0; i < SEQUENCES.length; i++) {
+            if (SEQUENCES[i].includes(n)) return i;
+        }
+        return -1;
+    }
+
+    function isSameSeq(a, b) {
+        return getSeqIdx(a) === getSeqIdx(b) && a !== undefined && b !== undefined;
+    }
+
+    function getTripleInnerDoubleList(arr3) {
+        return [
+            [arr3[0], arr3[1]],
+            [arr3[0], arr3[2]],
+            [arr3[1], arr3[2]]
+        ];
+    }
+
+    // ========== 三组加权预测（历史窗口只含过去数据，无未来泄漏） ==========
+    function predictByRange(prev, range, historyWindow) {
+        const rng = mulberry32(parseInt(prev.expect));
+        const rand = rng() * (range.max - range.min) + range.min;
+        const product = rand * prev.sum;
+        const rounded = Number(product.toFixed(3));
+        const finalSum = digitSum(rounded);
+        const seedBaseType = getType(finalSum);
+
+        const typeWeight = {};
+        ALL_TYPES.forEach(t => typeWeight[t] = 0);
+
+        for (let i = 1; i < historyWindow.length; i++) {
+            const hCur = historyWindow[i - 1];
+            const hPrev = historyWindow[i];
+            if (!hCur || !hPrev) continue;
+            const rng2 = mulberry32(parseInt(hPrev.expect));
+            const r2 = rng2() * (range.max - range.min) + range.min;
+            const p2 = r2 * hPrev.sum;
+            const s2 = digitSum(Number(p2.toFixed(3)));
+            const t2 = getType(s2);
+            const sp = hCur.sum === 13 || hCur.sum === 14;
+            if (sp || t2 === hCur.type) {
+                typeWeight[t2] += 1.0;
+            } else {
+                typeWeight[t2] -= 0.35;
+            }
+        }
+
+        typeWeight[seedBaseType] += 1.2;
+
+        // 轻微向均值收缩，降低短窗过拟合（不改变主逻辑）
+        const avgW = ALL_TYPES.reduce((s, t) => s + typeWeight[t], 0) / ALL_TYPES.length;
+        ALL_TYPES.forEach(t => { typeWeight[t] = 0.8 * typeWeight[t] + 0.2 * avgW; });
+
+        const sortedTypes = [...ALL_TYPES].sort((a, b) => typeWeight[b] - typeWeight[a]);
+        const triple = sortedTypes.slice(0, 3);
+
+        // 双组：三组内两两组合按历史命中率选最优
+        const innerCombs = getTripleInnerDoubleList(triple);
+        const scoreList = [];
+        for (let comb of innerCombs) {
+            let hitCnt = 0;
+            let missCnt = 0;
+            for (let i = 1; i < historyWindow.length; i++) {
+                const hCur = historyWindow[i - 1];
+                const hPrev = historyWindow[i];
+                if (!hCur || !hPrev) continue;
+                const isSp = hCur.sum === 13 || hCur.sum === 14;
+                if (isSp || comb.includes(hCur.type)) hitCnt++;
+                else missCnt++;
+            }
+            const rate = hitCnt / (hitCnt + missCnt || 1);
+            scoreList.push({ comb, score: rate });
+        }
+        scoreList.sort((a, b) => b.score - a.score);
+        const bestDouble = scoreList[0].comb;
+
+        return { triple, double: bestDouble };
+    }
+
+    // ========== 时间杀组 ==========
+    function getTimeKillRule(record) {
+        if (!record) return null;
+        let minute = 0;
+        if (record.minutes !== undefined) {
+            minute = record.minutes;
+        } else if (record.opentime) {
+            minute = new Date(record.opentime * 1000).getMinutes();
+        } else {
+            return null;
+        }
+        const baseNum = record.sum || 17;
+        const calcVal = minute * 60 / baseNum * Math.PI;
+        const intStr = String(Math.floor(calcVal)).padStart(3, '0');
+        const first3 = intStr.slice(0, 3);
+        let sumTime = 0;
+        for (let ch of first3) sumTime += parseInt(ch) || 0;
+        const calcType = getType(sumTime);
+        const killMap = {
+            '大双': '小双',
+            '小双': '大双',
+            '小单': '大单',
+            '大单': '小单'
+        };
+        return {
+            calcSum: sumTime,
+            calcType,
+            killType: killMap[calcType] || '小双'
+        };
+    }
+
+    function getFinalDouble(triple, killType) {
+        if (triple.includes(killType)) {
+            return triple.filter(t => t !== killType);
+        }
+        return [triple[0], triple[1]];
+    }
+
+    // ========== 特码分率 + 走势微调 ==========
+    function getSpecialsByTrend(type, history) {
+        const pool = FULL_POOLS[type];
+        if (!pool) return ['--', '--'];
+
+        const stats = {};
+        pool.forEach(n => { stats[n] = { count: 0, lastSeen: 99 }; });
+        const limit = Math.min(70, history.length);
+
+        for (let i = 0; i < limit; i++) {
+            const s = history[i].sum;
+            if (pool.includes(s)) {
+                stats[s].count++;
+                if (stats[s].lastSeen === 99) stats[s].lastSeen = i;
+            }
+        }
+
+        const scored = pool.map(n => {
+            const baseScore = SPECIAL_SCORES[n] !== undefined ? SPECIAL_SCORES[n] : 1;
+            const st = stats[n];
+            let trendBonus = 0;
+            if (st.lastSeen > 25) trendBonus += 2.5;
+            else if (st.lastSeen > 13) trendBonus += 1.5;
+            else if (st.lastSeen > 6) trendBonus += 0.5;
+            if (st.count >= 4 && st.lastSeen < 8) trendBonus -= 1;
+            return { n, score: baseScore + trendBonus };
+        });
+
+        scored.sort((a, b) => b.score - a.score || a.n - b.n);
+        return [scored[0].n, scored[1].n];
+    }
+
+    // ========== 状态 ==========
+    let lotteryHistory = [];
+    let currentRange = { min: 0.25, max: 0.45 };
+    let topRanges = [];
+    let countdownTimer = null;
+    let isScanning = false;
+    let currentTab = 'double';
+
+    const API_URL = 'https://pc28.help/api/kj.json?nbr=1000';
+    const PROXY_URL = 'https://seep.eu.org/';
+    const PROXY_URL_2 = 'https://api.allorigins.win/raw?url=';
+    const FULL_URL = PROXY_URL + API_URL;
+
+    function generateRanges() {
+        const pool = [];
+        for (let min = 0; min <= 0.90; min += 0.01) {
+            for (let max = min + 0.05; max <= Math.min(min + 0.50, 1) + 0.001; max += 0.01) {
+                const m = Number(min.toFixed(2));
+                const M = Number(max.toFixed(2));
+                if (M > m && M <= 1) pool.push({ min: m, max: M });
+            }
+        }
+        const unique = [];
+        const seen = new Set();
+        for (const r of pool) {
+            const key = `${r.min.toFixed(2)}~${r.max.toFixed(2)}`;
+            if (!seen.has(key)) { seen.add(key); unique.push(r); }
+        }
+        unique.sort((a, b) => a.min !== b.min ? a.min - b.min : a.max - b.max);
+        return unique;
+    }
+    const RANGE_POOL = generateRanges();
+
+    // ========== 区间扫描打分（保持原版） ==========
+    function calcRangeScore(range, history) {
+        if (!history || history.length < 20) return { score: 0 };
+        const recent30 = history.slice(0, 30);
+        if (recent30.length < 15) return { score: 0 };
+        const shortWin = recent30.slice(0, 12);
+
+        let shortW = 0, shortH = 0;
+        let maxMissRun = 0, curMiss = 0;
+        let specialBonus = 0;
+        const hitList = [];
+
+        for (let i = 0; i < shortWin.length - 1; i++) {
+            const cur = shortWin[i];
+            const prev = shortWin[i + 1];
+            if (!cur || !prev) continue;
+            const res = predictByRange(prev, range, shortWin);
+            const sp = cur.sum === 13 || cur.sum === 14;
+            const h = sp || res.double.includes(cur.type);
+            const w = Math.max(0.35, 1.0 - i * 0.06);
+            shortW += w;
+            if (h) {
+                shortH += w;
+                curMiss = 0;
+                if (sp) specialBonus += 0.25 * w;
+            } else {
+                curMiss++;
+                if (curMiss > maxMissRun) maxMissRun = curMiss;
+            }
+            hitList.push(h ? 1 : 0);
+        }
+
+        curMiss = 0;
+        for (let i = 0; i < recent30.length - 1; i++) {
+            const cur = recent30[i];
+            const prev = recent30[i + 1];
+            if (!cur || !prev) continue;
+            const res = predictByRange(prev, range, recent30);
+            const sp = cur.sum === 13 || cur.sum === 14;
+            const h = sp || res.double.includes(cur.type);
+            if (!h) {
+                curMiss++;
+                if (curMiss > maxMissRun) maxMissRun = curMiss;
+            } else curMiss = 0;
+        }
+
+        const shortRate = shortW > 0 ? (shortH / shortW) : 0;
+        let sumSq = 0;
+        for (let k = 0; k < hitList.length; k++) sumSq += Math.pow(hitList[k] - shortRate, 2);
+        const vol = hitList.length > 1 ? Math.sqrt(sumSq / hitList.length) : 1;
+        const volFactor = Math.max(0.5, 1.0 - vol * 1.2);
+
+        let baseScore = shortRate * 0.6;
+        baseScore += specialBonus * 0.4;
+        baseScore *= volFactor;
+
+        if (maxMissRun >= 5) baseScore *= 0.50;
+        else if (maxMissRun >= 4) baseScore *= 0.70;
+        else if (maxMissRun >= 3) baseScore *= 0.85;
+
+        const bad3 = hitList.slice(0, 3).filter(x => x === 0).length;
+        if (bad3 >= 2) baseScore *= 0.6;
+
+        if (hitList[0] === 1 && hitList[1] === 0 && shortRate > 0.5) baseScore += 0.05;
+
+        baseScore = Math.max(0, Math.min(baseScore, 1));
+        return { score: baseScore * 100 };
+    }
+
+    function renderSelectOptions() {
+        const select = document.getElementById('rangeSelect');
+        if (!select) return;
+        select.innerHTML = '';
+        RANGE_POOL.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = `${r.min},${r.max}`;
+            opt.textContent = `${r.min.toFixed(2)} ~ ${r.max.toFixed(2)}`;
+            if (currentRange.min === r.min && currentRange.max === r.max) opt.selected = true;
+            select.appendChild(opt);
+        });
+    }
+
+    function renderRankBoard() {
+        const board = document.getElementById('rankBoard');
+        board.innerHTML = '';
+        board.style.display = 'flex';
+
+        topRanges.slice(0, 5).forEach((r, idx) => {
+            const isActive = currentRange.min === r.min && currentRange.max === r.max;
+            const isBest = idx === 0;
+            const div = document.createElement('div');
+            div.className = `rank-row ${isActive ? 'active' : ''} ${isBest ? 'best' : ''}`;
+            div.onclick = () => {
+                currentRange = { min: r.min, max: r.max };
+                document.getElementById('rangeSelect').value = `${r.min},${r.max}`;
+                renderRankBoard();
+                renderPrediction();
+                renderHistory();
+            };
+            div.innerHTML = `
+                <div class="rank-left">
+                    <span class="rank-idx">${isBest ? '👑' : 'NO.' + (idx + 1)}</span>
+                    <span class="rank-range">${r.min.toFixed(2)} ~ ${r.max.toFixed(2)}</span>
+                </div>
+                <div class="rank-right">
+                    <span class="rank-score-lbl">综合得分</span>
+                    <span class="rank-score">${r.rate.toFixed(1)}</span>
+                </div>
+            `;
+            board.appendChild(div);
+        });
+    }
+
+    window.onSelectChange = function () {
+        const select = document.getElementById('rangeSelect');
+        const [min, max] = select.value.split(',').map(Number);
+        currentRange = { min, max };
+        if (document.getElementById('rankBoard').style.display === 'flex') renderRankBoard();
+        renderPrediction();
+        renderHistory();
+    };
+
+    window.switchTab = function (tab) {
+        currentTab = tab;
+        document.getElementById('tabTriple').classList.toggle('active', tab === 'triple');
+        document.getElementById('tabDouble').classList.toggle('active', tab === 'double');
+        renderHistory();
+    };
+
+    function renderPrediction() {
+        if (lotteryHistory.length === 0) return;
+        const latest = lotteryHistory[0];
+        const win30 = lotteryHistory.slice(1, 31);
+
+        const baseRes = predictByRange(latest, currentRange, win30);
+        const triple = baseRes.triple;
+
+        const killInfo = getTimeKillRule(latest);
+        let double;
+        if (killInfo) double = getFinalDouble(triple, killInfo.killType);
+        else double = baseRes.double;
+
+        const killTag = document.getElementById('killTag');
+        if (killInfo) {
+            killTag.textContent = `时间杀组: 杀 ${killInfo.killType}`;
+            killTag.style.display = 'inline-block';
+        } else {
+            killTag.style.display = 'none';
+        }
+
+        document.getElementById('num1').textContent = latest.nums[0];
+        document.getElementById('num2').textContent = latest.nums[1];
+        document.getElementById('num3').textContent = latest.nums[2];
+        document.getElementById('livePeriod').textContent = latest.expect + '期';
+        document.getElementById('liveSum').textContent = latest.sum;
+        document.getElementById('liveType').textContent = latest.type;
+
+        document.getElementById('curRangeDisplay').textContent =
+            `区间: ${currentRange.min.toFixed(2)}~${currentRange.max.toFixed(2)}`;
+        document.getElementById('statCount').textContent = lotteryHistory.length;
+        document.getElementById('statPeriod').textContent = latest.expect;
+
+        let hit50 = 0;
+        const limit = Math.min(50, lotteryHistory.length - 1);
+        for (let i = 0; i < limit; i++) {
+            const cur = lotteryHistory[i];
+            const prev = lotteryHistory[i + 1];
+            if (!cur || !prev) continue;
+            const histWindow = lotteryHistory.slice(i + 1, i + 31);
+            const rtBase = predictByRange(prev, currentRange, histWindow);
+            const rtKill = getTimeKillRule(prev);
+            const rtDouble = rtKill ? getFinalDouble(rtBase.triple, rtKill.killType) : rtBase.double;
+            const sp = cur.sum === 13 || cur.sum === 14;
+            if (sp || rtDouble.includes(cur.type)) hit50++;
+        }
+        document.getElementById('statRate').textContent = limit > 0 ? (hit50 / limit * 100).toFixed(1) + '%' : '--%';
+
+        document.getElementById('t1').textContent = triple[0];
+        document.getElementById('t2').textContent = triple[1];
+        document.getElementById('t3').textContent = triple[2];
+
+        document.getElementById('d1').textContent = double[0];
+        document.getElementById('d2').textContent = double[1];
+
+        const spHistory = lotteryHistory.slice(1);
+        const sp1 = getSpecialsByTrend(double[0], spHistory);
+        const sp2 = getSpecialsByTrend(double[1], spHistory);
+
+        document.getElementById('spLabel1').textContent = double[0] + ' 特码';
+        document.getElementById('spBox1').innerHTML =
+            `<span class="sp-ball">${String(sp1[0]).padStart(2, '0')}</span>
+             <span class="sp-ball">${String(sp1[1]).padStart(2, '0')}</span>`;
+        document.getElementById('spLabel2').textContent = double[1] + ' 特码';
+        document.getElementById('spBox2').innerHTML =
+            `<span class="sp-ball">${String(sp2[0]).padStart(2, '0')}</span>
+             <span class="sp-ball">${String(sp2[1]).padStart(2, '0')}</span>`;
+    }
+
+    function renderHistory() {
+        const tbody = document.getElementById('historyBody');
+        if (lotteryHistory.length < 2) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #8c7b9e;">数据不足</td></tr>`;
+            return;
+        }
+        const max = Math.min(60, lotteryHistory.length - 1);
+        let html = '';
+        let winCnt = 0, loseCnt = 0;
+        let curStreak = 0, maxStreakMiss = 0;
+        const streakCache = [];
+
+        for (let i = 0; i < max; i++) {
+            const cur = lotteryHistory[i];
+            const prev = lotteryHistory[i + 1];
+            if (!prev) continue;
+
+            const histWindow = lotteryHistory.slice(i + 1, i + 31);
+            const baseRes = predictByRange(prev, currentRange, histWindow);
+            const rtKill = getTimeKillRule(prev);
+            const advDouble = rtKill ? getFinalDouble(baseRes.triple, rtKill.killType) : baseRes.double;
+
+            const isSpecial = cur.sum === 13 || cur.sum === 14;
+            let isHit;
+            if (currentTab === 'double') isHit = isSpecial || advDouble.includes(cur.type);
+            else isHit = isSpecial || baseRes.triple.includes(cur.type);
+
+            if (isHit) { winCnt++; curStreak = 0; }
+            else {
+                loseCnt++; curStreak++;
+                if (curStreak > maxStreakMiss) maxStreakMiss = curStreak;
+            }
+
+            streakCache.push({
+                hit: isHit,
+                pred: currentTab === 'double' ? advDouble.join('/') : baseRes.triple.join(' | ')
+            });
+        }
+
+        for (let i = 0; i < max; i++) {
+            const cur = lotteryHistory[i];
+            const sc = streakCache[i];
+            const actualStr = `${cur.nums.join('+')}=${cur.sum} ${cur.type}`;
+            const predColor = currentTab === 'double' ? 'var(--neon-sub)' : '#fff';
+            const icon = sc.hit ? `<span class="hit">🀄️🈵</span>` : `<span class="miss">🈚️🈚️</span>`;
+            html += `<tr>
+                <td>${cur.expect}</td>
+                <td style="color: ${predColor}; font-weight: bold;">${sc.pred}</td>
+                <td>${actualStr}</td>
+                <td style="text-align: center;">${icon}</td>
+            </tr>`;
+        }
+        tbody.innerHTML = html;
+        document.getElementById('statTotal').innerText = winCnt + loseCnt;
+        document.getElementById('statWin').innerText = winCnt;
+        document.getElementById('statLose').innerText = loseCnt;
+        document.getElementById('statMaxMiss').innerText = maxStreakMiss;
+    }
+
+    // ========== Worker ==========
+    const workerCode = `
+        const ALL_TYPES = ['小双', '小单', '大双', '大单'];
+        function mulberry32(a) {
+            let s = a;
+            return function () {
+                s = (s | 0) + 0x6D2B79F5 | 0;
+                let t = Math.imul(s ^ s >>> 15, s | 1);
+                t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+        function digitSum(num) {
+            let s = 0;
+            for (let ch of String(num).replace('.', '')) s += parseInt(ch) || 0;
+            return s;
+        }
+        function getType(sum) { return (sum < 14 ? '小' : '大') + (sum % 2 === 0 ? '双' : '单'); }
+        function getTripleInnerDoubleList(arr3) {
+            return [[arr3[0], arr3[1]], [arr3[0], arr3[2]], [arr3[1], arr3[2]]];
+        }
+
+        function predictByRange(prev, range, historyWindow) {
+            const rng = mulberry32(parseInt(prev.expect));
+            const rand = rng() * (range.max - range.min) + range.min;
+            const product = rand * prev.sum;
+            const rounded = Number(product.toFixed(3));
+            const finalSum = digitSum(rounded);
+            const seedBaseType = getType(finalSum);
+
+            const typeWeight = {};
+            ALL_TYPES.forEach(t => typeWeight[t] = 0);
+
+            for (let i = 1; i < historyWindow.length; i++) {
+                const hCur = historyWindow[i - 1];
+                const hPrev = historyWindow[i];
+                if (!hCur || !hPrev) continue;
+                const rng2 = mulberry32(parseInt(hPrev.expect));
+                const r2 = rng2() * (range.max - range.min) + range.min;
+                const p2 = r2 * hPrev.sum;
+                const s2 = digitSum(Number(p2.toFixed(3)));
+                const t2 = getType(s2);
+                const sp = hCur.sum === 13 || hCur.sum === 14;
+                if (sp || t2 === hCur.type) typeWeight[t2] += 1.0;
+                else typeWeight[t2] -= 0.35;
+            }
+            typeWeight[seedBaseType] += 1.2;
+
+            const avgW = ALL_TYPES.reduce((s, t) => s + typeWeight[t], 0) / ALL_TYPES.length;
+            ALL_TYPES.forEach(t => { typeWeight[t] = 0.8 * typeWeight[t] + 0.2 * avgW; });
+
+            const sortedTypes = [...ALL_TYPES].sort((a, b) => typeWeight[b] - typeWeight[a]);
+            const triple = sortedTypes.slice(0, 3);
+
+            const innerCombs = getTripleInnerDoubleList(triple);
+            const scoreList = [];
+            for (let comb of innerCombs) {
+                let hitCnt = 0, missCnt = 0;
+                for (let i = 1; i < historyWindow.length; i++) {
+                    const hCur = historyWindow[i - 1];
+                    const hPrev = historyWindow[i];
+                    if (!hCur || !hPrev) continue;
+                    const isSp = hCur.sum === 13 || hCur.sum === 14;
+                    if (isSp || comb.includes(hCur.type)) hitCnt++;
+                    else missCnt++;
+                }
+                scoreList.push({ comb, score: hitCnt / (hitCnt + missCnt || 1) });
+            }
+            scoreList.sort((a, b) => b.score - a.score);
+            return scoreList[0].comb;
+        }
+
+        function calcRangeScore(range, history) {
+            if (!history || history.length < 20) return { score: 0 };
+            const recent30 = history.slice(0, 30);
+            if (recent30.length < 15) return { score: 0 };
+            const shortWin = recent30.slice(0, 12);
+
+            let shortW = 0, shortH = 0;
+            let maxMissRun = 0, curMiss = 0;
+            let specialBonus = 0;
+            const hitList = [];
+
+            for (let i = 0; i < shortWin.length - 1; i++) {
+                const cur = shortWin[i];
+                const prev = shortWin[i + 1];
+                if (!cur || !prev) continue;
+                const bestDouble = predictByRange(prev, range, shortWin);
+                const sp = cur.sum === 13 || cur.sum === 14;
+                const h = sp || bestDouble.includes(cur.type);
+                const w = Math.max(0.35, 1.0 - i * 0.06);
+                shortW += w;
+                if (h) {
+                    shortH += w;
+                    curMiss = 0;
+                    if (sp) specialBonus += 0.25 * w;
+                } else {
+                    curMiss++;
+                    if (curMiss > maxMissRun) maxMissRun = curMiss;
+                }
+                hitList.push(h ? 1 : 0);
+            }
+
+            curMiss = 0;
+            for (let i = 0; i < recent30.length - 1; i++) {
+                const cur = recent30[i];
+                const prev = recent30[i + 1];
+                if (!cur || !prev) continue;
+                const bestDouble = predictByRange(prev, range, recent30);
+                const sp = cur.sum === 13 || cur.sum === 14;
+                const h = sp || bestDouble.includes(cur.type);
+                if (!h) {
+                    curMiss++;
+                    if (curMiss > maxMissRun) maxMissRun = curMiss;
+                } else curMiss = 0;
+            }
+
+            const shortRate = shortW > 0 ? (shortH / shortW) : 0;
+            let sumSq = 0;
+            for (let k = 0; k < hitList.length; k++) sumSq += Math.pow(hitList[k] - shortRate, 2);
+            const vol = hitList.length > 1 ? Math.sqrt(sumSq / hitList.length) : 1;
+            const volFactor = Math.max(0.5, 1.0 - vol * 1.2);
+
+            let baseScore = (shortRate * 0.6) + (specialBonus * 0.4);
+            baseScore *= volFactor;
+
+            if (maxMissRun >= 5) baseScore *= 0.50;
+            else if (maxMissRun >= 4) baseScore *= 0.70;
+            else if (maxMissRun >= 3) baseScore *= 0.85;
+
+            const bad3 = hitList.slice(0, 3).filter(x => x === 0).length;
+            if (bad3 >= 2) baseScore *= 0.6;
+
+            if (hitList[0] === 1 && hitList[1] === 0 && shortRate > 0.5) baseScore += 0.05;
+
+            baseScore = Math.max(0, Math.min(baseScore, 1));
+            return { score: baseScore * 100 };
+        }
+
+        self.onmessage = function (e) {
+            const { pool, history } = e.data;
+            const stats = pool.map(r => {
+                const s = calcRangeScore(r, history);
+                return { min: r.min, max: r.max, rate: s.score };
+            });
+            self.postMessage({ type: 'done', top: stats });
+        };
+    `;
+
+    // ========== 扫描 ==========
+    async function startScan() {
+        if (isScanning || lotteryHistory.length < 22) {
+            if (lotteryHistory.length < 22) alert('数据不足22期，暂不能扫描');
+            return;
+        }
+        isScanning = true;
+
+        const btn1 = document.getElementById('scanBtn');
+        btn1.disabled = true;
+        btn1.innerHTML = '⏳ 扫描中...';
+
+        const cpuCount = navigator.hardwareConcurrency || 4;
+        const workerCount = Math.min(cpuCount, 8);
+        const chunkSize = Math.ceil(RANGE_POOL.length / workerCount);
+
+        const blob = new Blob([workerCode], { type: 'application/javascript' });
+        const workerUrl = URL.createObjectURL(blob);
+
+        let allResults = [];
+        let completedWorkers = 0;
+        let spawnedWorkers = 0;
+
+        for (let i = 0; i < workerCount; i++) {
+            const chunk = RANGE_POOL.slice(i * chunkSize, (i + 1) * chunkSize);
+            if (chunk.length === 0) continue;
+            spawnedWorkers++;
+
+            const worker = new Worker(workerUrl);
+            worker.onmessage = function (e) {
+                if (e.data.type === 'done') {
+                    allResults = allResults.concat(e.data.top);
+                    completedWorkers++;
+
+                    if (completedWorkers === spawnedWorkers) {
+                        allResults.sort((a, b) => {
+                            if (Math.abs(b.rate - a.rate) > 1e-5) return b.rate - a.rate;
+                            if (a.min !== b.min) return a.min - b.min;
+                            return a.max - b.max;
+                        });
+
+                        topRanges = allResults.slice(0, 5);
+
+                        if (topRanges.length > 0) {
+                            currentRange = { min: topRanges[0].min, max: topRanges[0].max };
+                            document.getElementById('rangeSelect').value = `${currentRange.min},${currentRange.max}`;
+                            renderRankBoard();
+                            renderPrediction();
+                            renderHistory();
+                        }
+
+                        btn1.disabled = false;
+                        btn1.innerHTML = '⚡ 扫描';
+                        isScanning = false;
+                        worker.terminate();
+                        URL.revokeObjectURL(workerUrl);
+                    }
+                }
+            };
+            worker.postMessage({ pool: chunk, history: lotteryHistory });
+        }
+
+        if (spawnedWorkers === 0) {
+            btn1.disabled = false;
+            btn1.innerHTML = '⚡ 扫描';
+            isScanning = false;
+            URL.revokeObjectURL(workerUrl);
+        }
+    }
+
+    document.getElementById('scanBtn').onclick = startScan;
+
+    // ========== 数据拉取 ==========
+    async function fetchData() {
+        try {
+            let res;
+            try {
+                res = await fetch(FULL_URL + '&_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) throw new Error('proxy1');
+            } catch (e) {
+                res = await fetch(PROXY_URL_2 + encodeURIComponent(API_URL), { cache: 'no-store' });
+            }
+            const json = await res.json();
+            if (json && json.data && json.data.length) {
+                const newHistory = json.data.map(item => {
+                    const nums = String(item.number).split('+').map(Number);
+                    const sum = nums.reduce((a, b) => a + b, 0);
+                    const timeStr = String(item.time || '00:00:00');
+                    const minutes = parseInt(timeStr.split(':')[1]) || 0;
+                    return {
+                        expect: String(item.nbr),
+                        nums,
+                        sum,
+                        type: getType(sum),
+                        opentime: Math.floor(new Date(item.date + 'T' + item.time).getTime() / 1000),
+                        minutes
+                    };
+                });
+                newHistory.sort((a, b) => b.opentime - a.opentime);
+                lotteryHistory = newHistory.slice(0, 800);
+
+                if (document.getElementById('rangeSelect').options.length <= 1) {
+                    renderSelectOptions();
+                }
+
+                renderPrediction();
+                renderHistory();
+                startCountdown();
+            }
+        } catch (e) {
+            console.warn('接口失败', e);
+        }
+    }
+
+    // ========== 倒计时 ==========
+    function startCountdown() {
+        if (countdownTimer) clearInterval(countdownTimer);
+        if (!lotteryHistory.length) return;
+
+        const latest = lotteryHistory[0];
+        const nextOpen = (latest.opentime + 210) * 1000;
+
+        const tick = () => {
+            const diff = nextOpen - Date.now();
+            const el = document.getElementById('countdown');
+            if (diff <= 0) {
+                el.textContent = '🔄 等待新开奖数据...';
+                setTimeout(fetchData, 3000);
+                return;
+            }
+            const m = Math.floor(diff / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            el.textContent = `⏳ 距离下期开奖: ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        };
+        tick();
+        countdownTimer = setInterval(tick, 1000);
+    }
+
+    // ========== 启动 ==========
+    fetchData();
+    setInterval(() => {
+        if (!countdownTimer) fetchData();
+    }, 15000);
+</script>
+</body>
+</html>
