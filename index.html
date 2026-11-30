@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NavHub · 网址导航</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --bg-card: #ffffff;
+    --text: #1a1d2e;
+    --text-secondary: #6b7185;
+    --border: #e8ecf4;
+    --primary: #5b6cff;
+    --primary-hover: #4654e8;
+    --shadow: 0 2px 8px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+    --radius: 14px;
+    --gradient: linear-gradient(135deg, #5b6cff 0%, #8b5cf6 100%);
+  }
+  [data-theme="dark"] {
+    --bg: #0f1118;
+    --bg-card: #1a1d2e;
+    --text: #e8ecf4;
+    --text-secondary: #9ba1b5;
+    --border: #2a2e42;
+    --primary: #7b8cff;
+    --primary-hover: #9ba8ff;
+    --shadow: 0 2px 8px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.3);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+    background-image:
+      radial-gradient(circle at 10% 10%, rgba(91,108,255,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 90% 20%, rgba(139,92,246,0.06) 0%, transparent 50%);
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--gradient);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(91,108,255,0.3);
+  }
+  .theme-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .theme-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* Hero Search */
+  .hero { text-align: center; margin-bottom: 48px; }
+  .hero h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .hero p { color: var(--text-secondary); margin-bottom: 28px; }
+  .search-box {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 6px 6px 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(91,108,255,0.15), var(--shadow);
+  }
+  .search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 15px;
+    color: var(--text);
+    padding: 10px 0;
+  }
+  .search-engines {
+    display: flex;
+    gap: 2px;
+    background: var(--bg);
+    border-radius: 40px;
+    padding: 3px;
+  }
+  .engine-btn {
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .engine-btn.active {
+    background: var(--gradient);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(91,108,255,0.3);
+  }
+  .engine-btn:not(.active):hover { color: var(--text); }
+
+  /* Categories */
+  .categories {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .cat-btn {
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .cat-btn:hover { color: var(--text); border-color: var(--text-secondary); }
+  .cat-btn.active {
+    background: var(--text);
+    color: var(--bg-card);
+    border-color: var(--text);
+  }
+
+  /* Grid */
+  .sites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .site-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+  }
+  .site-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(91,108,255,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    border-color: var(--primary);
+  }
+  .site-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: #fff;
+  }
+  .site-info { flex: 1; min-width: 0; }
+  .site-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .site-url {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 20px 16px 48px; }
+    .hero h1 { font-size: 24px; }
+    .search-box { flex-direction: column; border-radius: var(--radius); padding: 12px; gap: 10px; }
+    .search-box input { width: 100%; }
+    .sites-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .site-card { padding: 14px; }
+    .site-icon { width: 38px; height: 38px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧭</div>
+      <span>NavHub</span>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="切换主题">🌙</button>
+  </header>
+
+  <section class="hero">
+    <h1>发现优质网站</h1>
+    <p>精选互联网常用网站，高效直达</p>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="输入关键词搜索..." autofocus>
+      <div class="search-engines">
+        <button class="engine-btn active" data-engine="baidu">百度</button>
+        <button class="engine-btn" data-engine="google">Google</button>
+        <button class="engine-btn" data-engine="bing">必应</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="categories" id="categories"></nav>
+  <div class="sites-grid" id="sitesGrid"></div>
+</div>
+
+<script>
+const sites = [
+  // 搜索引擎
+  { cat: 'search', name: '百度', url: 'https://www.baidu.com', icon: '百', color: '#2932e1' },
+  { cat: 'search', name: 'Google', url: 'https://www.google.com', icon: 'G', color: '#4285f4' },
+  { cat: 'search', name: '必应', url: 'https://www.bing.com', icon: 'B', color: '#008272' },
+  { cat: 'search', name: 'DuckDuckGo', url: 'https://duckduckgo.com', icon: '🦆', color: '#de5833' },
+  { cat: 'search', name: '搜狗', url: 'https://www.sogou.com', icon: '搜', color: '#fb990d' },
+
+  // 新闻资讯
+  { cat: 'news', name: '知乎', url: 'https://www.zhihu.com', icon: '知', color: '#0084ff' },
+  { cat: 'news', name: '微博', url: 'https://weibo.com', icon: '微', color: '#e6162d' },
+  { cat: 'news', name: '今日头条', url: 'https://www.toutiao.com', icon: '今', color: '#ff6600' },
+  { cat: 'news', name: '澎湃新闻', url: 'https://www.thepaper.cn', icon: '澎', color: '#ff4444' },
+  { cat: 'news', name: '36氪', url: 'https://36kr.com', icon: '36', color: '#0066ff' },
+  { cat: 'news', name: '虎嗅网', url: 'https://www.huxiu.com', icon: '虎', color: '#ff6a00' },
+
+  // 视频娱乐
+  { cat: 'video', name: '哔哩哔哩', url: 'https://www.bilibili.com', icon: '📺', color: '#fb7299' },
+  { cat: 'video', name: 'YouTube', url: 'https://www.youtube.com', icon: '▶', color: '#ff0000' },
+  { cat: 'video', name: '抖音', url: 'https://www.douyin.com', icon: '🎵', color: '#000000' },
+  { cat: 'video', name: '腾讯视频', url: 'https://v.qq.com', icon: '腾', color: '#ff6a00' },
+  { cat: 'video', name: '爱奇艺', url: 'https://www.iqiyi.com', icon: '爱', color: '#00be06' },
+  { cat: 'video', name: '优酷', url: 'https://www.youku.com', icon: '优', color: '#1677ff' },
+  { cat: 'video', name: 'Netflix', url: 'https://www.netflix.com', icon: 'N', color: '#e50914' },
+
+  // 开发工具
+  { cat: 'dev', name: 'GitHub', url: 'https://github.com', icon: '🐙', color: '#24292f' },
+  { cat: 'dev', name: 'GitLab', url: 'https://gitlab.com', icon: '🦊', color: '#fc6d26' },
+  { cat: 'dev', name: 'Stack Overflow', url: 'https://stackoverflow.com', icon: 'S', color: '#f48024' },
+  { cat: 'dev', name: 'MDN Web Docs', url: 'https://developer.mozilla.org', icon: 'M', color: '#000000' },
+  { cat: 'dev', name: '掘金', url: 'https://juejin.cn', icon: '掘', color: '#1e80ff' },
+  { cat: 'dev', name: 'V2EX', url: 'https://www.v2ex.com', icon: 'V', color: '#1053a9' },
+  { cat: 'dev', name: 'CodePen', url: 'https://codepen.io', icon: 'C', color: '#000000' },
+  { cat: 'dev', name: 'Regex101', url: 'https://regex101.com', icon: '.*', color: '#00a86b' },
+
+  // AI 工具
+  { cat: 'ai', name: 'ChatGPT', url: 'https://chat.openai.com', icon: '🤖', color: '#10a37f' },
+  { cat: 'ai', name: 'Claude', url: 'https://claude.ai', icon: '🎯', color: '#d97757' },
+  { cat: 'ai', name: 'Gemini', url: 'https://gemini.google.com', icon: '✨', color: '#4285f4' },
+  { cat: 'ai', name: '文心一言', url: 'https://yiyan.baidu.com', icon: '言', color: '#2932e1' },
+  { cat: 'ai', name: '通义千问', url: 'https://tongyi.aliyun.com', icon: '通', color: '#ff6a00' },
+  { cat: 'ai', name: '豆包', url: 'https://www.doubao.com', icon: '豆', color: '#3370ff' },
+  { cat: 'ai', name: 'Midjourney', url: 'https://www.midjourney.com', icon: '🎨', color: '#000000' },
+
+  // 学习教育
+  { cat: 'edu', name: '慕课网', url: 'https://www.imooc.com', icon: '慕', color: '#00adef' },
+  { cat: 'edu', name: 'Coursera', url: 'https://www.coursera.org', icon: 'C', color: '#2a73cc' },
+  { cat: 'edu', name: '网易云课堂', url: 'https://study.163.com', icon: '网', color: '#ff6600' },
+  { cat: 'edu', name: '中国大学MOOC', url: 'https://www.icourse163.org', icon: 'MO', color: '#222222' },
+  { cat: 'edu', name: 'Wikipedia', url: 'https://www.wikipedia.org', icon: 'W', color: '#3366cc' },
+  { cat: 'edu', name: '得到', url: 'https://www.dedao.cn', icon: '得', color: '#1e1e1e' },
+
+  // 购物电商
+  { cat: 'shop', name: '淘宝', url: 'https://www.taobao.com', icon: '淘', color: '#ff6600' },
+  { cat: 'shop', name: '京东', url: 'https://www.jd.com', icon: '京', color: '#e1251b' },
+  { cat: 'shop', name: '拼多多', url: 'https://www.pinduoduo.com', icon: '拼', color: '#e02e24' },
+  { cat: 'shop', name: 'Amazon', url: 'https://www.amazon.com', icon: 'A', color: '#ff9900' },
+  { cat: 'shop', name: '闲鱼', url: 'https://www.goofish.com', icon: '闲', color: '#0066ff' },
+
+  // 办公工具
+  { cat: 'tool', name: '飞书', url: 'https://www.feishu.cn', icon: '飞', color: '#3370ff' },
+  { cat: 'tool', name: '钉钉', url: 'https://www.dingtalk.com', icon: '钉', color: '#1677ff' },
+  { cat: 'tool', name: 'Notion', url: 'https://www.notion.so', icon: 'N', color: '#000000' },
+  { cat: 'tool', name: '语雀', url: 'https://www.yuque.com', icon: '语', color: '#0080ff' },
+  { cat: 'tool', name: 'Figma', url: 'https://www.figma.com', icon: 'F', color: '#f24e1e' },
+  { cat: 'tool', name: 'Canva', url: 'https://www.canva.cn', icon: 'C', color: '#00c4cc' },
+  { cat: 'tool', name: '在线PS', url: 'https://www.photopea.com', icon: 'P', color: '#31e4ff' },
+  { cat: 'tool', name: 'JSON.cn', url: 'https://www.json.cn', icon: '{ }', color: '#4a90d9' },
+];
+
+const categories = [
+  { key: 'all', name: '全部' },
+  { key: 'search', name: '🔍 搜索引擎' },
+  { key: 'news', name: '📰 新闻资讯' },
+  { key: 'video', name: '🎬 视频娱乐' },
+  { key: 'ai', name: '🤖 AI 工具' },
+  { key: 'dev', name: '💻 开发工具' },
+  { key: 'edu', name: '📚 学习教育' },
+  { key: 'shop', name: '🛒 购物电商' },
+  { key: 'tool', name: '🛠 办公工具' },
+];
+
+const engines = {
+  baidu:  'https://www.baidu.com/s?wd=',
+  google: 'https://www.google.com/search?q=',
+  bing:   'https://www.bing.com/search?q=',
+};
+let currentEngine = 'baidu';
+let currentCat = 'all';
+
+// Render categories
+const catEl = document.getElementById('categories');
+catEl.innerHTML = categories.map(c =>
+  `<button class="cat-btn${c.key === 'all' ? ' active' : ''}" data-cat="${c.key}">${c.name}</button>`
+).join('');
+
+// Render sites
+const grid = document.getElementById('sitesGrid');
+function renderSites() {
+  const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+  let list = sites;
+  if (currentCat !== 'all') list = list.filter(s => s.cat === currentCat);
+  if (keyword) list = list.filter(s => s.name.toLowerCase().includes(keyword) || s.url.toLowerCase().includes(keyword));
+  grid.innerHTML = list.map(s => `
+    <a class="site-card" href="${s.url}" target="_blank" rel="noopener">
+      <div class="site-icon" style="background:${s.color}">${s.icon}</div>
+      <div class="site-info">
+        <div class="site-name">${s.name}</div>
+        <div class="site-url">${s.url.replace(/^https?:\/\//, '')}</div>
+      </div>
+    </a>
+  `).join('') || '<p style="grid-column:1/-1;text-align:center;color:var(--text-secondary);padding:40px">未找到相关网站</p>';
+}
+renderSites();
+
+// Category click
+catEl.addEventListener('click', e => {
+  const btn = e.target.closest('.cat-btn');
+  if (!btn) return;
+  catEl.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCat = btn.dataset.cat;
+  renderSites();
+});
+
+// Engine click
+document.querySelectorAll('.engine-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.engine-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentEngine = btn.dataset.engine;
+    document.getElementById('searchInput').focus();
+  });
+});
+
+// Search submit
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const q = e.target.value.trim();
+    if (q) window.open(engines[currentEngine] + encodeURIComponent(q), '_blank');
+  }
+});
+
+// Live filter
+document.getElementById('searchInput').addEventListener('input', renderSites);
+
+// Theme
+const themeBtn = document.getElementById('themeBtn');
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  themeBtn.textContent = '☀️';
+}
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('theme', 'light');
+    themeBtn.textContent = '🌙';
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('theme', 'dark');
+    themeBtn.textContent = '☀️';
+  }
+});
+</script>
+</body>
+</html>
